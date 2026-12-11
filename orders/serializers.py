@@ -30,8 +30,14 @@ class OrderCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = [
-            "id", "full_name", "email", "address",
-            "items", "lines", "status", "total",
+            "id",
+            "full_name",
+            "email",
+            "address",
+            "items",
+            "lines",
+            "status",
+            "total",
         ]
         read_only_fields = ["id", "status", "total"]
 
@@ -49,7 +55,9 @@ class OrderCreateSerializer(serializers.ModelSerializer):
         ids = [item["product"].id for item in items]
         products = {
             p.id: p
-            for p in Product.objects.select_for_update().filter(id__in=ids).order_by("id")
+            for p in Product.objects.select_for_update()
+            .filter(id__in=ids)
+            .order_by("id")
         }
 
         order = Order.objects.create(**validated_data)
@@ -64,7 +72,10 @@ class OrderCreateSerializer(serializers.ModelSerializer):
             product.stock -= quantity
             product.save(update_fields=["stock"])
             OrderItem.objects.create(
-                order=order, product=product, quantity=quantity, unit_price=product.price
+                order=order,
+                product=product,
+                quantity=quantity,
+                unit_price=product.price,
             )
             total += product.price * quantity
 
