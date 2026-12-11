@@ -9,9 +9,7 @@ from .models import Product
 
 class ProductAPITests(APITestCase):
     def setUp(self):
-        Product.objects.create(
-            name="Mug", slug="mug", price=Decimal("9.99"), stock=5
-        )
+        Product.objects.create(name="Mug", slug="mug", price=Decimal("9.99"), stock=5)
         Product.objects.create(
             name="Old Mug", slug="old-mug", price=Decimal("4.99"), is_active=False
         )
