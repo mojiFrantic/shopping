@@ -1,5 +1,6 @@
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import F
 
 from catalog.models import Product
 
@@ -18,7 +19,8 @@ class Order(models.Model):
     email = models.EmailField()
     address = models.TextField()
     total = models.DecimalField(max_digits=15, decimal_places=2, default=0)
-    stripe_session_id = models.CharField(max_length=255, blank=True)
+    payment_authority = models.CharField(max_length=64, blank=True, db_index=True)
+    payment_ref_id = models.CharField(max_length=64, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -26,7 +28,17 @@ class Order(models.Model):
 
     def __str__(self):
         return f"Order #{self.pk} ({self.status})"
-
+    
+    def cancel(self):
+        """Cancel a pending order and return its items to stock."""
+        if self.status != self.Status.PENDING:
+            return
+        for item in self.items.all():
+            Product.objects.filter(pk=item.product_id).update(
+                stock=F("stock") + item.quantity
+            )
+        self.status = self.Status.CANCELLED
+        self.save(update_fields=["status"])
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
