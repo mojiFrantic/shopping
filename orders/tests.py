@@ -1,12 +1,12 @@
-from decimal import Decimal
 from datetime import timedelta
+from decimal import Decimal
 from io import StringIO
 
+from django.core.management import call_command
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
-from django.core.management import call_command
-from django.utils import timezone
 
 from catalog.models import Product
 
