@@ -3,6 +3,8 @@ import { useCart } from './cart/useCart'
 import Cart from './pages/Cart'
 import ProductDetail from './pages/ProductDetail'
 import ProductList from './pages/ProductList'
+import Checkout from './pages/Checkout'
+import PaymentCallback from './pages/PaymentCallback'
 
 export default function App() {
   const { count } = useCart()
@@ -18,6 +20,8 @@ export default function App() {
           <Route path="/" element={<ProductList />} />
           <Route path="/products/:slug" element={<ProductDetail />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/payment/callback" element={<PaymentCallback />} />
         </Routes>
       </main>
     </>
