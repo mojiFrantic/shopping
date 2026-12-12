@@ -22,6 +22,14 @@ class OrderCreateAPITests(APITestCase):
             "items": [{"product": "mug", "quantity": 2}],
         }
 
+    def test_large_order_total_is_supported(self):
+        self.mug.price = Decimal("50000000.00")
+        self.mug.save()
+        self.payload["items"][0]["quantity"] = 5
+        response = self.client.post(self.url, self.payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["total"], "250000000.00")
+
     def test_creates_order_with_server_side_total(self):
         response = self.client.post(self.url, self.payload, format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
