@@ -14,5 +14,13 @@ services:
     env_file: .env
     depends_on:
       - db
+  cleanup:
+    build: .
+    command: sh -c "while true; do python manage.py cancel_stale_orders; sleep 300; done"
+    volumes:
+      - .:/app
+    env_file: .env
+    depends_on:
+      - db
 volumes:
   pgdata:
