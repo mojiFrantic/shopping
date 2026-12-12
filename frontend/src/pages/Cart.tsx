@@ -10,7 +10,7 @@ export default function Cart() {
   if (items.length === 0) {
     return (
       <Status tone="info" title="سبد خرید خالی است">
-        <Link to="/" className="btn btn-secondary">
+        <Link to="/products" className="btn btn-secondary">
           مشاهده‌ی محصولات
         </Link>
       </Status>
