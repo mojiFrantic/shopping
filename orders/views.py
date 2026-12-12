@@ -7,17 +7,14 @@ from rest_framework import generics, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .serializers import OrderCreateSerializer
 from . import gateway
 from .models import Order
+from .serializers import OrderCreateSerializer
+
 
 class OrderCreateView(generics.CreateAPIView):
     serializer_class = OrderCreateSerializer
     permission_classes = [permissions.AllowAny]
-
-
-from . import gateway
-from .models import Order
 
 
 class OrderPayView(APIView):

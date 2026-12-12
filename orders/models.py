@@ -28,7 +28,7 @@ class Order(models.Model):
 
     def __str__(self):
         return f"Order #{self.pk} ({self.status})"
-    
+
     def cancel(self):
         """Cancel a pending order and return its items to stock."""
         if self.status != self.Status.PENDING:
@@ -39,6 +39,7 @@ class Order(models.Model):
             )
         self.status = self.Status.CANCELLED
         self.save(update_fields=["status"])
+
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")

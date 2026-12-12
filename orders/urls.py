@@ -11,9 +11,7 @@ from .views import (
 urlpatterns = [
     path("orders/", OrderCreateView.as_view(), name="order-create"),
     path("orders/<int:pk>/pay/", OrderPayView.as_view(), name="order-pay"),
-    path(
-        "payments/callback/", PaymentCallbackView.as_view(), name="payment-callback"
-    ),
+    path("payments/callback/", PaymentCallbackView.as_view(), name="payment-callback"),
 ]
 
 if settings.DEBUG:
