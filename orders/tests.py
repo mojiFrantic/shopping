@@ -6,6 +6,7 @@ from rest_framework.test import APITestCase
 
 from catalog.models import Product
 
+from . import gateway
 from .models import Order
 
 
@@ -48,3 +49,81 @@ class OrderCreateAPITests(APITestCase):
         self.payload["items"] = []
         response = self.client.post(self.url, self.payload, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_large_order_total_is_supported(self):
+        self.mug.price = Decimal("50000000.00")
+        self.mug.save()
+        self.payload["items"][0]["quantity"] = 5
+        response = self.client.post(self.url, self.payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["total"], "250000000.00")
+
+
+class PaymentAPITests(APITestCase):
+    def setUp(self):
+        self.mug = Product.objects.create(
+            name="Mug", slug="mug", price=Decimal("10.00"), stock=5
+        )
+        response = self.client.post(
+            reverse("order-create"),
+            {
+                "full_name": "Ali",
+                "email": "ali@example.com",
+                "address": "Tehran",
+                "items": [{"product": "mug", "quantity": 2}],
+            },
+            format="json",
+        )
+        self.order = Order.objects.get(pk=response.data["id"])
+
+    def start_payment(self):
+        response = self.client.post(reverse("order-pay", args=[self.order.pk]))
+        self.order.refresh_from_db()
+        return response
+
+    def callback(self, status_value="OK"):
+        return self.client.get(
+            reverse("payment-callback"),
+            {"Authority": self.order.payment_authority, "Status": status_value},
+        )
+
+    def test_pay_returns_url_and_saves_authority(self):
+        response = self.start_payment()
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn(self.order.payment_authority, response.data["payment_url"])
+
+    def test_successful_payment_marks_order_paid(self):
+        self.start_payment()
+        gateway.mark_paid(self.order.payment_authority)
+        response = self.callback("OK")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+        self.assertTrue(self.order.payment_ref_id.startswith("FAKE-"))
+
+    def test_cancelled_payment_restores_stock(self):
+        self.start_payment()
+        self.callback("NOK")
+        self.order.refresh_from_db()
+        self.mug.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.CANCELLED)
+        self.assertEqual(self.mug.stock, 5)
+
+    def test_forged_ok_status_does_not_mark_order_paid(self):
+        self.start_payment()
+        self.callback("OK")
+        self.order.refresh_from_db()
+        self.assertNotEqual(self.order.status, Order.Status.PAID)
+        self.assertEqual(self.order.status, Order.Status.CANCELLED)
+
+    def test_callback_is_not_processed_twice(self):
+        self.start_payment()
+        gateway.mark_paid(self.order.payment_authority)
+        self.assertEqual(self.callback("OK").status_code, status.HTTP_200_OK)
+        self.assertEqual(self.callback("OK").status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_cannot_pay_for_non_pending_order(self):
+        self.order.status = Order.Status.PAID
+        self.order.save()
+        response = self.client.post(reverse("order-pay", args=[self.order.pk]))
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
