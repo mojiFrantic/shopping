@@ -8,8 +8,7 @@ PAID_KEY = "fake-gateway:paid:{}"
 
 def request_payment(request, amount, description):
     authority = uuid.uuid4().hex
-    payment_url = request.build_absolute_uri(reverse("fake-gateway", args=[authority]))
-    return authority, payment_url
+    return authority, reverse("fake-gateway", args=[authority])
 
 
 def mark_paid(authority):

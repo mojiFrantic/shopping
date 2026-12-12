@@ -46,6 +46,9 @@ export default function Cart() {
         ))}
       </ul>
       <p className="price">جمع کل: {formatPrice(String(total))}</p>
+      <Link to="/checkout" className="primary">
+        ادامه‌ی خرید
+      </Link>
     </div>
   )
 }

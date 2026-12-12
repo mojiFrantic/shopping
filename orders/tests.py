@@ -3,6 +3,7 @@ from decimal import Decimal
 from io import StringIO
 
 from django.core.management import call_command
+from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
@@ -132,6 +133,10 @@ class PaymentAPITests(APITestCase):
         response = self.client.post(reverse("order-pay", args=[self.order.pk]))
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
+    def test_payment_url_is_relative_path(self):
+        response = self.start_payment()
+        self.assertTrue(response.data["payment_url"].startswith("/api/fake-gateway/"))
+
 
 class CancelStaleOrdersTests(APITestCase):
     def setUp(self):
@@ -185,3 +190,36 @@ class CancelStaleOrdersTests(APITestCase):
         self.run_command()
         self.mug.refresh_from_db()
         self.assertEqual(self.mug.stock, 5)
+
+
+class FakeGatewayPageTests(APITestCase):
+    def test_page_is_hidden_when_debug_is_off(self):
+        response = self.client.get(reverse("fake-gateway", args=["abc"]))
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    @override_settings(DEBUG=True)
+    def test_pay_redirects_to_frontend_callback(self):
+        response = self.client.get(
+            reverse("fake-gateway", args=["abc"]), {"result": "pay"}
+        )
+        self.assertEqual(response.status_code, status.HTTP_302_FOUND)
+        self.assertEqual(
+            response["Location"], "/payment/callback?Authority=abc&Status=OK"
+        )
+
+    @override_settings(DEBUG=True)
+    def test_cancel_redirects_with_not_ok_status(self):
+        response = self.client.get(
+            reverse("fake-gateway", args=["abc"]), {"result": "cancel"}
+        )
+        self.assertEqual(response.status_code, status.HTTP_302_FOUND)
+        self.assertEqual(
+            response["Location"], "/payment/callback?Authority=abc&Status=NOK"
+        )
+
+    @override_settings(DEBUG=True)
+    def test_page_renders_pay_and_cancel_links(self):
+        response = self.client.get(reverse("fake-gateway", args=["abc"]))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertContains(response, "?result=pay")
+        self.assertContains(response, "?result=cancel")
