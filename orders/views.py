@@ -2,7 +2,6 @@ from django.conf import settings
 from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse
 from django.utils.html import format_html
 from rest_framework import generics, permissions
 from rest_framework.response import Response
@@ -16,10 +15,12 @@ from .serializers import OrderCreateSerializer
 class OrderCreateView(generics.CreateAPIView):
     serializer_class = OrderCreateSerializer
     permission_classes = [permissions.AllowAny]
+    authentication_classes = []
 
 
 class OrderPayView(APIView):
     permission_classes = [permissions.AllowAny]
+    authentication_classes = []
 
     def post(self, request, pk):
         order = get_object_or_404(Order, pk=pk, status=Order.Status.PENDING)
@@ -60,10 +61,9 @@ class PaymentCallbackView(APIView):
 
 
 def fake_gateway_page(request, authority):
-
     if not settings.DEBUG:
         raise Http404
-    callback = reverse("payment-callback")
+    callback = "/payment/callback"
     result = request.GET.get("result")
     if result == "pay":
         gateway.mark_paid(authority)
