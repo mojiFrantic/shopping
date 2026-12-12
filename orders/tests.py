@@ -1,8 +1,12 @@
 from decimal import Decimal
+from datetime import timedelta
+from io import StringIO
 
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+from django.core.management import call_command
+from django.utils import timezone
 
 from catalog.models import Product
 
@@ -127,3 +131,57 @@ class PaymentAPITests(APITestCase):
         self.order.save()
         response = self.client.post(reverse("order-pay", args=[self.order.pk]))
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+class CancelStaleOrdersTests(APITestCase):
+    def setUp(self):
+        self.mug = Product.objects.create(
+            name="Mug", slug="mug", price=Decimal("10.00"), stock=5
+        )
+        response = self.client.post(
+            reverse("order-create"),
+            {
+                "full_name": "Ali",
+                "email": "ali@example.com",
+                "address": "Tehran",
+                "items": [{"product": "mug", "quantity": 2}],
+            },
+            format="json",
+        )
+        self.order = Order.objects.get(pk=response.data["id"])
+
+    def age_order(self, minutes):
+        Order.objects.filter(pk=self.order.pk).update(
+            created_at=timezone.now() - timedelta(minutes=minutes)
+        )
+
+    def run_command(self):
+        call_command("cancel_stale_orders", "--minutes", "30", stdout=StringIO())
+
+    def test_stale_pending_order_is_cancelled_and_stock_restored(self):
+        self.age_order(31)
+        self.run_command()
+        self.order.refresh_from_db()
+        self.mug.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.CANCELLED)
+        self.assertEqual(self.mug.stock, 5)
+
+    def test_fresh_pending_order_is_untouched(self):
+        self.age_order(5)
+        self.run_command()
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PENDING)
+
+    def test_old_paid_order_is_untouched(self):
+        Order.objects.filter(pk=self.order.pk).update(status=Order.Status.PAID)
+        self.age_order(120)
+        self.run_command()
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+
+    def test_running_twice_restores_stock_only_once(self):
+        self.age_order(31)
+        self.run_command()
+        self.run_command()
+        self.mug.refresh_from_db()
+        self.assertEqual(self.mug.stock, 5)
