@@ -1,5 +1,6 @@
+from django.conf import settings
 from django.db import transaction
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.html import format_html
@@ -59,6 +60,9 @@ class PaymentCallbackView(APIView):
 
 
 def fake_gateway_page(request, authority):
+
+    if not settings.DEBUG:
+        raise Http404
     callback = reverse("payment-callback")
     result = request.GET.get("result")
     if result == "pay":
