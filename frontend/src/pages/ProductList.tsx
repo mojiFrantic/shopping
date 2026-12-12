@@ -1,33 +1,75 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { fetchProducts, type Product } from '../api'
-import { formatPrice } from '../format'
+import ProductCard from '../components/ProductCard'
+import Status from '../components/Status'
 
 export default function ProductList() {
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    let ignore = false
     fetchProducts()
-      .then((page) => setProducts(page.results))
-      .catch(() => setError(true))
-      .finally(() => setLoading(false))
-  }, [])
+      .then((page) => {
+        if (!ignore) setProducts(page.results)
+      })
+      .catch(() => {
+        if (!ignore) setError(true)
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [attempt])
 
-  if (loading) return <p>در حال بارگذاری...</p>
-  if (error) return <p>خطا در دریافت محصولات.</p>
-  if (products.length === 0) return <p>محصولی وجود ندارد.</p>
+  function retry() {
+    setError(false)
+    setLoading(true)
+    setAttempt((n) => n + 1)
+  }
+
+  if (loading) {
+    return (
+      <div aria-busy="true">
+        <h1 className="sr-only">محصولات</h1>
+        <span className="sr-only" role="status">
+          در حال بارگذاری محصولات
+        </span>
+        <ul className="grid">
+          {Array.from({ length: 6 }, (_, i) => (
+            <li key={i} className="skeleton" />
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <Status tone="error" title="دریافت محصولات ممکن نشد">
+        <button type="button" className="btn btn-secondary" onClick={retry}>
+          تلاش دوباره
+        </button>
+      </Status>
+    )
+  }
+
+  if (products.length === 0) {
+    return <Status tone="info" title="هنوز محصولی وجود ندارد" />
+  }
 
   return (
-    <div className="grid">
-      {products.map((p) => (
-        <Link key={p.id} to={`/products/${p.slug}`} className="card">
-          <h2>{p.name}</h2>
-          <p className="price">{formatPrice(p.price)}</p>
-          {p.stock === 0 && <p className="out">ناموجود</p>}
-        </Link>
-      ))}
+    <div>
+      <h1>محصولات</h1>
+      <ul className="grid">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </ul>
     </div>
   )
 }

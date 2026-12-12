@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
+import { Loader2 } from 'lucide-react'
 import { createOrder, errorMessages, startPayment } from '../api'
 import { useCart } from '../cart/useCart'
 import { formatPrice } from '../format'
@@ -35,52 +36,80 @@ export default function Checkout() {
   return (
     <div>
       <h1>تکمیل سفارش</h1>
-      <p>مبلغ تقریبی: {formatPrice(String(total))}</p>
-      <form
-        className="form"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void submit()
-        }}
-      >
-        <label>
-          نام و نام خانوادگی
-          <input
-            required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-          />
-        </label>
-        <label>
-          ایمیل
-          <input
-            required
-            type="email"
-            dir="ltr"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </label>
-        <label>
-          آدرس
-          <textarea
-            required
-            rows={3}
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-          />
-        </label>
-        {errors.length > 0 && (
-          <ul className="errors">
-            {errors.map((message) => (
-              <li key={message}>{message}</li>
+      <div className="checkout">
+        <form
+          className="panel"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void submit()
+          }}
+        >
+          {errors.length > 0 && (
+            <div className="alert" role="alert">
+              <ul>
+                {errors.map((message) => (
+                  <li key={message}>{message}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <label className="field">
+            نام و نام خانوادگی
+            <input
+              required
+              autoComplete="name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
+          </label>
+          <label className="field">
+            ایمیل
+            <input
+              required
+              type="email"
+              dir="ltr"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
+          <label className="field">
+            آدرس
+            <textarea
+              required
+              rows={3}
+              autoComplete="street-address"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
+          </label>
+          <button
+            type="submit"
+            className="btn btn-primary btn-block"
+            disabled={submitting}
+          >
+            {submitting && <Loader2 className="spin" size={18} aria-hidden="true" />}
+            {submitting ? 'در حال انتقال به درگاه...' : 'پرداخت'}
+          </button>
+        </form>
+        <aside className="panel" aria-label="خلاصه‌ی سفارش">
+          <h2>خلاصه‌ی سفارش</h2>
+          <ul className="summary-list">
+            {items.map((item) => (
+              <li key={item.slug}>
+                <span>{item.name}</span>
+                <span className="muted">
+                  {item.quantity.toLocaleString('fa-IR')} عدد
+                </span>
+              </li>
             ))}
           </ul>
-        )}
-        <button className="primary" type="submit" disabled={submitting}>
-          {submitting ? 'در حال انتقال...' : 'پرداخت'}
-        </button>
-      </form>
+          <p>
+            مبلغ تقریبی: <strong className="price">{formatPrice(String(total))}</strong>
+          </p>
+          <p className="muted">مبلغ نهایی را سرور هنگام ثبت سفارش محاسبه می‌کند.</p>
+        </aside>
+      </div>
     </div>
   )
 }
