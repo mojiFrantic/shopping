@@ -2,7 +2,6 @@ from django.conf import settings
 from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
-from django.utils.html import format_html
 from rest_framework import generics, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -71,8 +70,6 @@ def fake_gateway_page(request, authority):
     if result == "cancel":
         return redirect(f"{callback}?Authority={authority}&Status=NOK")
     return HttpResponse(
-        format_html(
-            "<h1>Fake Gateway</h1>"
-            '<a href="?result=pay">Pay</a> | <a href="?result=cancel">Cancel</a>'
-        )
+        "<h1>Fake Gateway</h1>"
+        '<a href="?result=pay">Pay</a> | <a href="?result=cancel">Cancel</a>'
     )
