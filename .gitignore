@@ -183,3 +183,4 @@ cython_debug/
 #added by me
 *.xml
 staticfiles/
+.env.prod
