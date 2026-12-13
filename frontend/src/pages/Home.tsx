@@ -59,7 +59,7 @@ export default function Home() {
           </div>
         ) : failed ? (
           <p className="muted">
-            دریافت محصولات ممکن نشد. <Link to="/products">دوباره امتحان کنید</Link>
+           دریافت محصولات ممکن نشد. <Link to="/products">صفحه‌ی محصولات را باز کنید</Link>
           </p>
         ) : products.length === 0 ? (
           <p className="muted">هنوز محصولی اضافه نشده است.</p>
