@@ -1,13 +1,15 @@
 import { useEffect } from 'react'
-import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { ShoppingBag, ShoppingCart } from 'lucide-react'
 import { useCart } from './cart/useCart'
 import Status from './components/Status'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
+import Home from './pages/Home'
 import PaymentCallback from './pages/PaymentCallback'
 import ProductDetail from './pages/ProductDetail'
 import ProductList from './pages/ProductList'
+import { site } from './siteConfig'
 
 function useFocusMainOnNavigation() {
   const { pathname } = useLocation()
@@ -31,9 +33,12 @@ export default function App() {
         <div className="header-inner">
           <Link to="/" className="brand">
             <ShoppingBag size={22} aria-hidden="true" />
-            فروشگاه
+            {site.name}
           </Link>
-          <nav aria-label="ناوبری اصلی">
+          <nav className="nav" aria-label="ناوبری اصلی">
+            <NavLink to="/products" className="nav-link">
+              محصولات
+            </NavLink>
             <Link to="/cart" className="cart-link">
               <ShoppingCart size={20} aria-hidden="true" />
               <span>سبد خرید</span>
@@ -51,7 +56,8 @@ export default function App() {
       </header>
       <main id="main" className="container" tabIndex={-1}>
         <Routes>
-          <Route path="/" element={<ProductList />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/products" element={<ProductList />} />
           <Route path="/products/:slug" element={<ProductDetail />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />

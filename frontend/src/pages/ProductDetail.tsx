@@ -30,8 +30,8 @@ export default function ProductDetail() {
   if (failed) {
     return (
       <Status tone="error" title="محصول پیدا نشد">
-        <Link to="/" className="btn btn-secondary">
-          بازگشت به فروشگاه
+        <Link to="/products" className="btn btn-secondary">
+          بازگشت به محصولات
         </Link>
       </Status>
     )
@@ -54,9 +54,9 @@ export default function ProductDetail() {
 
   return (
     <article>
-      <Link to="/" className="back">
+      <Link to="/products" className="back">
         <ArrowRight size={18} aria-hidden="true" />
-        بازگشت به فروشگاه
+        بازگشت به محصولات
       </Link>
       <div className="detail">
         <div className="thumb thumb-large" aria-hidden="true">

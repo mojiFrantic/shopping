@@ -48,8 +48,8 @@ export default function PaymentCallback() {
         <p>
           شماره‌ی پیگیری: <bdi>{refId}</bdi>
         </p>
-        <Link to="/" className="btn btn-secondary">
-          بازگشت به فروشگاه
+        <Link to="/products" className="btn btn-secondary">
+          ادامه‌ی خرید
         </Link>
       </Status>
     )
@@ -69,8 +69,8 @@ export default function PaymentCallback() {
   if (outcome === 'processed') {
     return (
       <Status tone="info" title="این پرداخت قبلاً بررسی شده است">
-        <Link to="/" className="btn btn-secondary">
-          بازگشت به فروشگاه
+        <Link to="/products" className="btn btn-secondary">
+          ادامه‌ی خرید
         </Link>
       </Status>
     )
