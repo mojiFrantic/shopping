@@ -5,9 +5,11 @@ export interface Product {
   description: string
   price: string
   stock: number
+  /** Optional: shown automatically once the backend starts sending images. */
+  image?: string | null
 }
 
-interface Page<T> {
+export interface Page<T> {
   count: number
   next: string | null
   previous: string | null
@@ -77,6 +79,8 @@ export function errorMessages(error: unknown): string[] {
 }
 
 export const fetchProducts = () => get<Page<Product>>('/products/')
+export const fetchProductsPage = (page: number) =>
+  get<Page<Product>>(`/products/?page=${page}`)
 export const fetchProduct = (slug: string) => get<Product>(`/products/${slug}/`)
 export const createOrder = (data: OrderInput) => post<Order>('/orders/', data)
 export const startPayment = (orderId: number) =>

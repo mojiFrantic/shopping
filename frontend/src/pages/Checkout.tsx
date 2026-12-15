@@ -35,7 +35,10 @@ export default function Checkout() {
 
   return (
     <div>
-      <h1>تکمیل سفارش</h1>
+      <header className="page-head">
+        <p className="eyebrow">مرحله‌ی ۲ از ۳</p>
+        <h1>تکمیل سفارش</h1>
+      </header>
       <div className="checkout">
         <form
           className="panel"
@@ -91,8 +94,9 @@ export default function Checkout() {
             {submitting && <Loader2 className="spin" size={18} aria-hidden="true" />}
             {submitting ? 'در حال انتقال به درگاه...' : 'پرداخت'}
           </button>
+          <p className="muted form-note">پس از ثبت سفارش به درگاه پرداخت منتقل می‌شوید.</p>
         </form>
-        <aside className="panel" aria-label="خلاصه‌ی سفارش">
+        <aside className="panel summary" aria-label="خلاصه‌ی سفارش">
           <h2>خلاصه‌ی سفارش</h2>
           <ul className="summary-list">
             {items.map((item) => (

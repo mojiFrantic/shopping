@@ -1,10 +1,22 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d0b09" />
+    <meta name="color-scheme" content="dark light" />
     <title>فروشگاه</title>
+    <script>
+      // Apply the saved theme before first paint so there is no flash.
+      try {
+        var saved = localStorage.getItem('theme')
+        document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark'
+        if (saved === 'light') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#faf6ef')
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

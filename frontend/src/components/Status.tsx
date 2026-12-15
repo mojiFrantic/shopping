@@ -15,7 +15,9 @@ export default function Status({ tone, title, children }: StatusProps) {
   const Icon = icons[tone]
   return (
     <section className={`status status-${tone}`}>
-      <Icon className="status-icon" aria-hidden="true" />
+      <span className="status-badge">
+        <Icon className="status-icon" aria-hidden="true" />
+      </span>
       <h1>{title}</h1>
       {children}
     </section>
