@@ -15,8 +15,9 @@ export default function ProductImage({
 }: ProductImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const className = large ? 'thumb thumb-large' : 'thumb'
+  const src = product.image
 
-  if (!product.image || failedSrc === product.image) {
+  if (!src || failedSrc === src) {
     return (
       <div className={className} aria-hidden="true">
         {product.name.trim().charAt(0)}
@@ -27,10 +28,10 @@ export default function ProductImage({
   return (
     <div className={className}>
       <img
-        src={product.image}
+        src={src}
         alt={describe ? product.name : ''}
         loading="lazy"
-        onError={() => setFailedSrc(product.image)}
+        onError={() => setFailedSrc(src)}
       />
     </div>
   )
