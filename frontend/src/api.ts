@@ -6,7 +6,7 @@ export interface Product {
   price: string
   stock: number
   /** Optional: shown automatically once the backend starts sending images. */
-  image?: string | null
+  image: string | null
 }
 
 export interface Page<T> {

@@ -129,6 +129,7 @@ This is a learning project and is **not ready for real customers**:
   deployment cannot take payments yet.
 - The production compose file does not serve the storefront, and it provides no reverse proxy, domain or HTTPS.
 - Prices are treated as Toman.
-- Products have no images.
+- Uploaded product images are served by Django only while developing (`DJANGO_DEBUG=1`). Production needs a reverse proxy such as nginx to serve `/media/`.
+- Replaced or deleted product images are not removed from disk, and images are served at their original size (up to 2 MB).
 - Error messages from the API are in English.
 - There are no end-to-end tests that drive the full purchase through a browser.
