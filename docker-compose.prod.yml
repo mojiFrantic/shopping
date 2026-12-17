@@ -20,6 +20,8 @@ services:
     ports:
       - "8000:8000"
     restart: unless-stopped
+    volumes:
+      - media:/app/media
     depends_on:
       db:
         condition: service_healthy
@@ -33,3 +35,4 @@ services:
         condition: service_healthy
 volumes:
   pgdata:
+  media:
