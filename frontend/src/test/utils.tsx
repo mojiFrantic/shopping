@@ -12,6 +12,7 @@ export const mug: Product = {
   description: 'A sturdy mug',
   price: '10000',
   stock: 5,
+  image: null,
 }
 
 export const mugInCart = (quantity: number, stock = 5): CartItem => ({

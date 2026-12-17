@@ -15,6 +15,7 @@ const make = (id: number, name: string, price: string, stock = 5, description = 
   description,
   price,
   stock,
+  image: null,
 })
 
 const vase = make(1, 'گلدان سفالی', '900000', 5, 'ساخته‌شده با دست')
